@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Electrochemistry — The Galvanic Cell | Class 12 Chemistry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0c1413;
+    --bg-soft: #121d1c;
+    --panel: #16221f;
+    --line: #28403a;
+    --copper: #c97a4a;
+    --copper-bright: #e69a64;
+    --zinc: #9fb8b4;
+    --electron: #6fe3d4;
+    --ion-blue: #6fa8e6;
+    --ion-orange: #e6a86f;
+    --text: #eaf2ef;
+    --text-dim: #9db2ac;
+    --text-faint: #5e756f;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Space Grotesk', sans-serif;
+    overflow-x:hidden;
+  }
+  ::selection{ background:var(--copper); color:#0c1413; }
+
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--copper-bright);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow::before{
+    content:'';
+    width:18px; height:1px;
+    background:var(--copper-bright);
+    display:inline-block;
+  }
+
+  h1,h2,h3{ font-family:'Fraunces', serif; font-weight:600; line-height:1.05; }
+
+  a{ color:inherit; }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:20px 5vw;
+    backdrop-filter:blur(10px);
+    background:rgba(12,20,19,0.55);
+    border-bottom:1px solid rgba(40,64,58,0.5);
+  }
+  .nav-mark{
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px; letter-spacing:0.1em;
+    color:var(--text-dim);
+  }
+  .nav-mark b{ color:var(--copper-bright); font-weight:600; }
+  .nav-links{ display:flex; gap:28px; font-size:13px; color:var(--text-dim); }
+  .nav-links a{ text-decoration:none; transition:color .2s; }
+  .nav-links a:hover{ color:var(--copper-bright); }
+  @media (max-width:720px){ .nav-links{ display:none; } }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    min-height:100vh;
+    display:flex; flex-direction:column; justify-content:flex-end;
+    padding: 110px 5vw 70px;
+  }
+  #hero-canvas{
+    position:absolute; inset:0; z-index:0;
+  }
+  .hero-glow{
+    position:absolute; inset:0; z-index:0;
+    background:
+      radial-gradient(ellipse 50% 40% at 20% 15%, rgba(201,122,74,0.16), transparent 60%),
+      radial-gradient(ellipse 45% 50% at 85% 25%, rgba(111,227,212,0.13), transparent 60%),
+      radial-gradient(ellipse 60% 45% at 50% 90%, rgba(159,184,180,0.10), transparent 65%);
+    animation: glowDrift 14s ease-in-out infinite alternate;
+    pointer-events:none;
+  }
+  @keyframes glowDrift{
+    0%{ filter:hue-rotate(0deg) brightness(1); transform:scale(1); }
+    100%{ filter:hue-rotate(14deg) brightness(1.08); transform:scale(1.04); }
+  }
+  .hero-grid{
+    position:absolute; inset:0; z-index:0;
+    background-image:
+      linear-gradient(rgba(40,64,58,0.35) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(40,64,58,0.35) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, black 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, black 30%, transparent 80%);
+    opacity:0.5;
+    pointer-events:none;
+  }
+  .hero-fade{
+    position:absolute; left:0; right:0; bottom:0; height:50%;
+    background:linear-gradient(to bottom, rgba(12,20,19,0), var(--bg) 92%);
+    z-index:1;
+    pointer-events:none;
+  }
+  .hero-content{ position:relative; z-index:2; max-width:900px; }
+  .hero-content .eyebrow{ margin-bottom:22px; }
+  .hero-content h1{
+    font-size:clamp(2.4rem, 6vw, 5rem);
+    letter-spacing:-0.01em;
+    margin-bottom:20px;
+  }
+  .hero-content h1 em{
+    font-style:italic; color:var(--copper-bright);
+  }
+  .hero-content p.lead{
+    font-size:clamp(1rem, 1.6vw, 1.2rem);
+    color:var(--text-dim);
+    max-width:560px;
+    line-height:1.6;
+    margin-bottom:34px;
+  }
+  .hero-tags{ display:flex; gap:10px; flex-wrap:wrap; }
+  .tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px; letter-spacing:0.05em;
+    padding:7px 13px;
+    border:1px solid var(--line);
+    border-radius:30px;
+    color:var(--text-dim);
+  }
+  .scroll-hint{
+    position:absolute; bottom:26px; right:5vw; z-index:2;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px; color:var(--text-faint);
+    writing-mode:vertical-rl;
+    display:flex; align-items:center; gap:8px;
+  }
+  .scroll-hint::after{
+    content:''; width:1px; height:38px; background:var(--text-faint);
+    animation: scrollLine 1.8s ease-in-out infinite;
+  }
+  @keyframes scrollLine{ 0%,100%{opacity:.3;} 50%{opacity:1;} }
+
+  /* ---------- SECTION GENERIC ---------- */
+  section{ padding: 110px 5vw; position:relative; }
+  .section-head{ max-width:680px; margin-bottom:54px; }
+  .section-head h2{ font-size:clamp(1.8rem,3.4vw,2.8rem); margin-top:14px; }
+  .section-head p{ color:var(--text-dim); margin-top:16px; font-size:1.02rem; line-height:1.65; }
+
+  .divider{ height:1px; background:var(--line); width:100%; }
+
+  /* ---------- INTRO GRID ---------- */
+  .intro-grid{
+    display:grid; grid-template-columns: 1.1fr 0.9fr; gap:60px;
+    align-items:start;
+  }
+  @media (max-width:880px){ .intro-grid{ grid-template-columns:1fr; } }
+  .intro-text p{ color:var(--text-dim); line-height:1.8; margin-bottom:18px; font-size:1.02rem; }
+  .intro-text strong{ color:var(--text); font-weight:600; }
+  .formula-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:28px;
+  }
+  .formula-card .eyebrow{ margin-bottom:18px; }
+  .formula-card .eqn{
+    font-family:'JetBrains Mono', monospace;
+    font-size:1.05rem;
+    color:var(--copper-bright);
+    padding:14px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .formula-card .eqn:last-child{ border-bottom:none; }
+  .formula-card .eqn .lab{ display:block; font-size:11px; color:var(--text-faint); margin-bottom:6px; letter-spacing:.05em;}
+
+  /* ---------- 3D MODEL SECTION ---------- */
+  .model-section{ background:var(--bg-soft); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .model-wrap{
+    position:relative;
+    width:100%; height:640px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    overflow:hidden;
+    background: radial-gradient(circle at 50% 30%, #16302c, #0a1413 75%);
+  }
+  #cell-canvas{ width:100%; height:100%; display:block; cursor:grab; }
+  #cell-canvas:active{ cursor:grabbing; }
+  .model-controls{
+    position:absolute; top:18px; left:18px; z-index:5;
+    display:flex; gap:10px; flex-wrap:wrap; max-width:60%;
+  }
+  .ctrl-btn{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px; letter-spacing:.04em;
+    background:rgba(12,20,19,0.75);
+    border:1px solid var(--line);
+    color:var(--text-dim);
+    padding:9px 14px;
+    border-radius:30px;
+    cursor:pointer;
+    transition:.2s;
+    backdrop-filter:blur(6px);
+  }
+  .ctrl-btn:hover{ border-color:var(--copper-bright); color:var(--text); }
+  .ctrl-btn.active{ background:var(--copper); color:#0c1413; border-color:var(--copper); }
+  .model-legend{
+    position:absolute; bottom:18px; left:18px; z-index:5;
+    display:flex; gap:18px; flex-wrap:wrap;
+    font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--text-dim);
+    background:rgba(12,20,19,0.7);
+    padding:12px 16px; border-radius:6px;
+    border:1px solid var(--line);
+    backdrop-filter:blur(6px);
+  }
+  .legend-item{ display:flex; align-items:center; gap:7px; }
+  .dot{ width:9px; height:9px; border-radius:50%; display:inline-block; }
+  .model-hint{
+    position:absolute; bottom:18px; right:18px; z-index:5;
+    font-family:'JetBrains Mono', monospace; font-size:10.5px; color:var(--text-faint);
+  }
+  .model-caption{ margin-top:18px; color:var(--text-dim); font-size:.95rem; max-width:680px; }
+
+  /* ---------- STEPS ---------- */
+  .steps{ display:flex; flex-direction:column; }
+  .step{
+    display:grid; grid-template-columns: 90px 1fr;
+    gap:24px;
+    padding:30px 0;
+    border-top:1px solid var(--line);
+  }
+  .steps .step:last-child{ border-bottom:1px solid var(--line); }
+  .step-num{
+    font-family:'Fraunces', serif; font-style:italic;
+    font-size:2rem; color:var(--text-faint);
+  }
+  .step h3{ font-size:1.2rem; color:var(--text); margin-bottom:8px; font-weight:600; font-family:'Space Grotesk', sans-serif;}
+  .step p{ color:var(--text-dim); line-height:1.7; font-size:.97rem; max-width:620px; }
+  .step code{
+    font-family:'JetBrains Mono', monospace;
+    color:var(--copper-bright);
+    background:rgba(201,122,74,0.1);
+    padding:2px 6px; border-radius:3px; font-size:.88em;
+  }
+
+  /* ---------- TWO COL FACTS ---------- */
+  .facts-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); border:1px solid var(--line); }
+  @media (max-width:880px){ .facts-grid{ grid-template-columns:1fr; } }
+  .fact{ background:var(--bg); padding:32px 28px; }
+  .fact .num{ font-family:'JetBrains Mono', monospace; color:var(--copper-bright); font-size:12px; letter-spacing:.1em; }
+  .fact h3{ margin:14px 0 10px; font-size:1.25rem; }
+  .fact p{ color:var(--text-dim); font-size:.92rem; line-height:1.6; }
+
+  /* ---------- APPLICATIONS ---------- */
+  .apps{ display:grid; grid-template-columns:repeat(4,1fr); gap:18px; }
+  @media (max-width:920px){ .apps{ grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:560px){ .apps{ grid-template-columns:1fr; } }
+  .app-card{
+    border:1px solid var(--line); border-radius:4px; padding:24px 20px;
+    background:var(--panel);
+    transition:.25s;
+  }
+  .app-card:hover{ border-color:var(--copper); transform:translateY(-3px); }
+  .app-card .icon{ font-size:1.6rem; margin-bottom:14px; display:block; }
+  .app-card h3{ font-size:1rem; font-family:'Space Grotesk',sans-serif; font-weight:600; margin-bottom:8px; }
+  .app-card p{ font-size:.86rem; color:var(--text-dim); line-height:1.55; }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    padding:60px 5vw 40px;
+    border-top:1px solid var(--line);
+    display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:24px;
+  }
+  footer .credit{ font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--text-faint); line-height:1.8; }
+  footer .credit b{ color:var(--copper-bright); }
+  footer .batch{
+    font-family:'Fraunces', serif; font-style:italic; font-size:1.3rem; color:var(--text-dim);
+  }
+
+  .reveal{ opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  /* ---------- INTRO TYPEWRITER SCREEN ---------- */
+  #intro-screen{
+    position:fixed; inset:0; z-index:1000;
+    background:var(--bg);
+    display:flex; align-items:center; justify-content:center;
+    padding:5vw;
+    transition: opacity .8s ease, visibility .8s ease;
+  }
+  #intro-screen.hide{ opacity:0; visibility:hidden; pointer-events:none; }
+  #typewriter-text{
+    font-family:'JetBrains Mono', monospace;
+    font-size:clamp(1.1rem, 3vw, 1.9rem);
+    color:var(--copper-bright);
+    max-width:780px;
+    text-align:center;
+    line-height:1.6;
+    letter-spacing:0.01em;
+  }
+  #typewriter-cursor{
+    font-family:'JetBrains Mono', monospace;
+    font-size:clamp(1.1rem, 3vw, 1.9rem);
+    color:var(--text-dim);
+    display:inline-block;
+    margin-left:2px;
+    animation: blinkCursor 0.9s steps(1) infinite;
+  }
+  @keyframes blinkCursor{ 50%{ opacity:0; } }
+  body.intro-active{ overflow:hidden; height:100vh; }
+</style>
+</head>
+<body>
+
+<div id="intro-screen">
+  <div id="typewriter-text"><span id="tw-content"></span><span id="typewriter-cursor">|</span></div>
+</div>
+
+<nav>
+  <div class="nav-mark"><b>e⁻</b> ELECTROCHEMISTRY</div>
+  <div class="nav-links">
+    <a href="#intro">Concept</a>
+    <a href="#model">3D Cell</a>
+    <a href="#workings">How it Works</a>
+    <a href="#facts">Key Facts</a>
+    <a href="#apps">Applications</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-grid"></div>
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-fade"></div>
+  <div class="hero-content">
+    <div class="eyebrow">Class 12 Chemistry · Unit 3</div>
+    <h1>Electrochemistry &amp;<br>the <em>Galvanic Cell</em></h1>
+    <p class="lead">How a spontaneous redox reaction between zinc and copper quietly converts chemical energy into a flow of electrons — and lights up everything from torch cells to satellites.</p>
+    <div class="hero-tags">
+      <span class="tag">Daniell Cell</span>
+      <span class="tag">Redox Reactions</span>
+      <span class="tag">Standard Electrode Potential</span>
+      <span class="tag">Nernst Equation</span>
+    </div>
+  </div>
+  <div class="scroll-hint">SCROLL TO EXPLORE</div>
+</header>
+
+<!-- INTRO -->
+<section id="intro">
+  <div class="section-head reveal">
+    <div class="eyebrow">01 — The Concept</div>
+    <h2>Turning chemistry into current</h2>
+  </div>
+  <div class="intro-grid">
+    <div class="intro-text reveal">
+      <p>A <strong>galvanic (or voltaic) cell</strong> is a device that converts the chemical energy of a spontaneous redox reaction directly into electrical energy. The classic example studied in Class 12 is the <strong>Daniell cell</strong>, built from a zinc electrode dipped in zinc sulphate solution and a copper electrode dipped in copper sulphate solution.</p>
+      <p>Zinc has a greater tendency to lose electrons than copper, so it gets oxidised at the <strong>anode (negative electrode)</strong>, releasing electrons. These electrons travel through the external wire to the copper electrode, where copper ions accept them and get reduced at the <strong>cathode (positive electrode)</strong>.</p>
+      <p>A <strong>salt bridge</strong> filled with an inert electrolyte (like KCl or KNO₃ in agar gel) completes the internal circuit, allowing ions to migrate and keeping both half-cells electrically neutral as the reaction proceeds.</p>
+    </div>
+    <div class="formula-card reveal">
+      <div class="eyebrow">Cell Reactions</div>
+      <div class="eqn"><span class="lab">Oxidation at Anode (Zn)</span>Zn(s) → Zn²⁺(aq) + 2e⁻</div>
+      <div class="eqn"><span class="lab">Reduction at Cathode (Cu)</span>Cu²⁺(aq) + 2e⁻ → Cu(s)</div>
+      <div class="eqn"><span class="lab">Overall Cell Reaction</span>Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s)</div>
+      <div class="eqn"><span class="lab">Cell Representation</span>Zn(s) | Zn²⁺(aq) ‖ Cu²⁺(aq) | Cu(s)</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- 3D MODEL -->
+<section id="model" class="model-section">
+  <div class="section-head reveal">
+    <div class="eyebrow">02 — Interactive Model</div>
+    <h2>Inside the Daniell Cell</h2>
+    <p>Drag to rotate. Toggle the controls below to watch electrons race through the wire and ions drift through the salt bridge — the two currents that make the cell work.</p>
+  </div>
+  <div class="model-wrap reveal">
+    <canvas id="cell-canvas"></canvas>
+    <div class="model-controls">
+      <button class="ctrl-btn active" id="btn-electrons">⚡ Electron Flow</button>
+      <button class="ctrl-btn active" id="btn-ions">🧪 Ion Migration</button>
+      <button class="ctrl-btn" id="btn-rotate">🔄 Auto-Rotate</button>
+    </div>
+    <div class="model-legend">
+      <div class="legend-item"><span class="dot" style="background:var(--zinc)"></span>Zinc Anode (–) in ZnSO₄</div>
+      <div class="legend-item"><span class="dot" style="background:var(--copper-bright)"></span>Copper Cathode (+) in CuSO₄</div>
+      <div class="legend-item"><span class="dot" style="background:var(--electron)"></span>Electrons (e⁻)</div>
+      <div class="legend-item"><span class="dot" style="background:var(--ion-blue)"></span>SO₄²⁻ ions</div>
+    </div>
+    <div class="model-hint">drag · scroll to zoom</div>
+  </div>
+  <p class="model-caption">As Zn atoms oxidise into Zn²⁺, the anode slowly loses mass while electrons stream out through the wire to the copper cathode. There, Cu²⁺ ions are reduced and deposited as solid copper — visibly thickening the cathode over time.</p>
+</section>
+
+<div class="divider"></div>
+
+<!-- HOW IT WORKS -->
+<section id="workings">
+  <div class="section-head reveal">
+    <div class="eyebrow">03 — Step by Step</div>
+    <h2>How the current is generated</h2>
+  </div>
+  <div class="steps">
+    <div class="step reveal">
+      <div class="step-num">01</div>
+      <div>
+        <h3>Oxidation at the anode</h3>
+        <p>The zinc strip loses electrons and dissolves into the solution as <code>Zn²⁺</code> ions. This electrode is labelled negative because it is the source of electrons for the external circuit.</p>
+      </div>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">02</div>
+      <div>
+        <h3>Electrons travel through the wire</h3>
+        <p>The released electrons cannot pass through the solution — they flow through the external metallic wire from the zinc anode to the copper cathode, producing the electric current that can light a bulb or run a meter.</p>
+      </div>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">03</div>
+      <div>
+        <h3>Reduction at the cathode</h3>
+        <p>At the copper electrode, <code>Cu²⁺</code> ions from the solution accept the incoming electrons and are deposited as neutral copper metal, gradually increasing the mass of the cathode.</p>
+      </div>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">04</div>
+      <div>
+        <h3>The salt bridge balances charge</h3>
+        <p>As Zn²⁺ builds up in the anode compartment and Cu²⁺ is depleted in the cathode compartment, anions from the salt bridge migrate toward the anode and cations migrate toward the cathode — keeping both solutions electrically neutral so the reaction can continue.</p>
+      </div>
+    </div>
+    <div class="step reveal">
+      <div class="step-num">05</div>
+      <div>
+        <h3>EMF and the Nernst equation</h3>
+        <p>The standard EMF of the Daniell cell is <code>E°cell = E°cathode − E°anode = 0.34 − (−0.76) = 1.1 V</code>. At non-standard concentrations, the actual cell potential is given by the Nernst equation: <code>Ecell = E°cell − (0.0591/n) log [Zn²⁺]/[Cu²⁺]</code>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- KEY FACTS -->
+<section id="facts">
+  <div class="section-head reveal">
+    <div class="eyebrow">04 — Quick Reference</div>
+    <h2>Key facts to remember</h2>
+  </div>
+  <div class="facts-grid reveal">
+    <div class="fact">
+      <div class="num">FACT 01</div>
+      <h3>1.1 Volts</h3>
+      <p>The standard EMF of the Daniell cell at 298 K, calculated from the standard reduction potentials of zinc and copper.</p>
+    </div>
+    <div class="fact">
+      <div class="num">FACT 02</div>
+      <h3>Oxidation = Anode</h3>
+      <p>In a galvanic cell, oxidation always occurs at the anode (negative terminal) — opposite to the convention in an electrolytic cell.</p>
+    </div>
+    <div class="fact">
+      <div class="num">FACT 03</div>
+      <h3>ΔG = −nFE°cell</h3>
+      <p>The Gibbs free energy change of the cell reaction is related to the cell potential, linking thermodynamics directly to electrochemistry.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- APPLICATIONS -->
+<section id="apps">
+  <div class="section-head reveal">
+    <div class="eyebrow">05 — Real World</div>
+    <h2>Where galvanic cells show up</h2>
+  </div>
+  <div class="apps">
+    <div class="app-card reveal">
+      <span class="icon">🔋</span>
+      <h3>Dry Cells &amp; Batteries</h3>
+      <p>Everyday torch cells and button cells use the same oxidation–reduction principle to store and deliver power.</p>
+    </div>
+    <div class="app-card reveal">
+      <span class="icon">🚗</span>
+      <h3>Lead Storage Batteries</h3>
+      <p>Car batteries use a Pb / PbO₂ galvanic system that can be recharged by reversing the cell reaction.</p>
+    </div>
+    <div class="app-card reveal">
+      <span class="icon">🛰️</span>
+      <h3>Fuel Cells</h3>
+      <p>H₂–O₂ fuel cells, used in spacecraft, work on galvanic principles to produce electricity with water as the only by-product.</p>
+    </div>
+    <div class="app-card reveal">
+      <span class="icon">🧲</span>
+      <h3>Corrosion Protection</h3>
+      <p>Understanding electrode potentials helps engineers protect metal structures using sacrificial anodes, based on the same electrochemical series.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="credit">
+    CLASS 12 CHEMISTRY PROJECT<br>
+    Topic: <b>Electrochemistry — The Galvanic Cell</b><br>
+    Prepared as a digital / 3D learning resource<br>
+    Prepared by: <b>Prince Vishwakarma</b>
+  </div>
+  <div class="batch">KVS Rihand, Batch 2026–27</div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ===================== INTRO TYPEWRITER ===================== */
+(function(){
+  document.body.classList.add('intro-active');
+  const content = document.getElementById('tw-content');
+  const introScreen = document.getElementById('intro-screen');
+  const lines = [
+    "We are students of the digital era.",
+    "We prepare our projects in a digital way."
+  ];
+  const fullText = lines.join('\n');
+  let i = 0;
+
+  function renderText(str){
+    content.innerHTML = str.split('\n').map(l => `<div>${l}</div>`).join('');
+  }
+
+  function type(){
+    if(i <= fullText.length){
+      renderText(fullText.slice(0, i));
+      i++;
+      setTimeout(type, 38);
+    } else {
+      setTimeout(finishIntro, 1100);
+    }
+  }
+
+  function finishIntro(){
+    introScreen.classList.add('hide');
+    document.body.classList.remove('intro-active');
+    setTimeout(()=> introScreen.remove(), 900);
+  }
+
+  // allow click/tap to skip
+  introScreen.addEventListener('click', ()=>{
+    if(i <= fullText.length){ i = fullText.length + 1; renderText(fullText); }
+    else { finishIntro(); }
+  });
+
+  setTimeout(type, 400);
+})();
+
+/* ===================== HERO BACKGROUND — drifting molecule/ion field ===================== */
+(function(){
+  const canvas = document.getElementById('hero-canvas');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(55, window.innerWidth/window.innerHeight, 0.1, 100);
+  camera.position.set(0,0,12);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+
+  function size(){
+    const w = window.innerWidth, h = window.innerHeight;
+    renderer.setSize(w,h);
+    camera.aspect = w/h;
+    camera.updateProjectionMatrix();
+  }
+  size();
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  // ---- soft glow sprite texture (radial gradient, additive) ----
+  function makeGlowTexture(hex){
+    const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+    const ctx = c.getContext('2d');
+    const grd = ctx.createRadialGradient(64,64,0,64,64,64);
+    const col = '#' + hex.toString(16).padStart(6,'0');
+    grd.addColorStop(0, col + 'ff');
+    grd.addColorStop(0.35, col + '88');
+    grd.addColorStop(1, col + '00');
+    ctx.fillStyle = grd;
+    ctx.fillRect(0,0,128,128);
+    return new THREE.CanvasTexture(c);
+  }
+  const glowTexCache = {};
+  function glowSprite(hex, size, opacity){
+    if(!glowTexCache[hex]) glowTexCache[hex] = makeGlowTexture(hex);
+    const mat = new THREE.SpriteMaterial({map: glowTexCache[hex], transparent:true, opacity, blending: THREE.AdditiveBlending, depthWrite:false});
+    const s = new THREE.Sprite(mat);
+    s.scale.set(size,size,1);
+    return s;
+  }
+
+  const colors = [0xc97a4a, 0x9fb8b4, 0x6fe3d4];
+  const particles = [];
+  for(let i=0;i<55;i++){
+    const isBig = Math.random() < 0.15;
+    const col = colors[Math.floor(Math.random()*colors.length)];
+    const geo = new THREE.SphereGeometry(isBig ? 0.18 : 0.06, 16, 16);
+    const mat = new THREE.MeshBasicMaterial({color: col, transparent:true, opacity: isBig? 0.9: 0.55});
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set((Math.random()-0.5)*16, (Math.random()-0.5)*9, (Math.random()-0.5)*8);
+    m.userData = { speed: 0.1+Math.random()*0.3, offset: Math.random()*Math.PI*2, axis: Math.random()*0.6-0.3 };
+    group.add(m);
+    particles.push(m);
+    if(isBig){
+      const glow = glowSprite(col, 1.6, 0.5);
+      glow.position.copy(m.position);
+      m.userData.glow = glow;
+      group.add(glow);
+    }
+  }
+
+  // faint connecting lines between some particles for a "molecular" feel
+  const lineMat = new THREE.LineBasicMaterial({color:0x28403a, transparent:true, opacity:0.5});
+  for(let i=0;i<26;i++){
+    const a = particles[Math.floor(Math.random()*particles.length)];
+    const b = particles[Math.floor(Math.random()*particles.length)];
+    const g = new THREE.BufferGeometry().setFromPoints([a.position, b.position]);
+    const line = new THREE.Line(g, lineMat);
+    line.userData = {a,b};
+    group.add(line);
+  }
+
+  // ---- orbiting "atom" motifs: nucleus + tilted electron rings ----
+  const atoms = [];
+  const atomSpots = [
+    {x:-6.5, y:2.2, z:-3, scale:1.0, col:0xc97a4a},
+    {x:6.8, y:-1.8, z:-2, scale:0.8, col:0x6fe3d4},
+    {x:-3, y:-3.2, z:-5, scale:0.65, col:0x9fb8b4},
+  ];
+  atomSpots.forEach(spot=>{
+    const atomGroup = new THREE.Group();
+    atomGroup.position.set(spot.x, spot.y, spot.z);
+    atomGroup.scale.setScalar(spot.scale);
+
+    const nucleusMat = new THREE.MeshBasicMaterial({color: spot.col, transparent:true, opacity:0.85});
+    const nucleus = new THREE.Mesh(new THREE.SphereGeometry(0.22,20,20), nucleusMat);
+    atomGroup.add(nucleus);
+    const ng = glowSprite(spot.col, 1.4, 0.45);
+    atomGroup.add(ng);
+
+    const ringMat = new THREE.MeshBasicMaterial({color:0x28403a, transparent:true, opacity:0.55, side:THREE.DoubleSide});
+    const electronMeshes = [];
+    const ringTilts = [0, Math.PI/3, -Math.PI/3];
+    ringTilts.forEach((tilt, idx)=>{
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.1 + idx*0.05, 0.012, 8, 64), ringMat);
+      ring.rotation.x = Math.PI/2;
+      ring.rotation.y = tilt;
+      atomGroup.add(ring);
+
+      const eMat = new THREE.MeshBasicMaterial({color: spot.col, transparent:true, opacity:0.95});
+      const electron = new THREE.Mesh(new THREE.SphereGeometry(0.06,12,12), eMat);
+      electron.userData = { angle: Math.random()*Math.PI*2, radius: 1.1 + idx*0.05, tilt, speed: 0.6 + idx*0.2 };
+      atomGroup.add(electron);
+      electronMeshes.push(electron);
+    });
+
+    group.add(atomGroup);
+    atoms.push({ group: atomGroup, electrons: electronMeshes, spinSpeed: 0.04 + Math.random()*0.03 });
+  });
+
+  let t = 0;
+  function animate(){
+    t += 0.005;
+    group.rotation.y = t*0.15;
+    group.rotation.x = Math.sin(t*0.2)*0.05;
+    particles.forEach(p=>{
+      p.position.y += Math.sin(t*2 + p.userData.offset) * 0.002;
+      if(p.userData.glow) p.userData.glow.position.copy(p.position);
+    });
+    atoms.forEach(a=>{
+      a.group.rotation.y += a.spinSpeed * 0.02;
+      a.electrons.forEach(e=>{
+        e.userData.angle += 0.012 * e.userData.speed;
+        const r = e.userData.radius;
+        const x = Math.cos(e.userData.angle) * r;
+        const z0 = Math.sin(e.userData.angle) * r;
+        const y = Math.sin(e.userData.tilt) * z0;
+        const z = Math.cos(e.userData.tilt) * z0;
+        e.position.set(x, y, z);
+      });
+    });
+    group.children.forEach(c=>{
+      if(c.type === 'Line'){
+        const pos = c.geometry.attributes.position;
+        pos.setXYZ(0, c.userData.a.position.x, c.userData.a.position.y, c.userData.a.position.z);
+        pos.setXYZ(1, c.userData.b.position.x, c.userData.b.position.y, c.userData.b.position.z);
+        pos.needsUpdate = true;
+      }
+    });
+    renderer.render(scene, camera);
+    requestAnimationFrame(animate);
+  }
+  animate();
+  window.addEventListener('resize', size);
+})();
+
+/* ===================== DANIELL CELL 3D MODEL ===================== */
+(function(){
+  const canvas = document.getElementById('cell-canvas');
+  const wrap = document.getElementById('model-wrap') || canvas.parentElement;
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+  camera.position.set(0, 5, 13);
+
+  function resize(){
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    renderer.setSize(w,h,false);
+    camera.aspect = w/h;
+    camera.updateProjectionMatrix();
+  }
+
+  // Lighting
+  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+  const key = new THREE.DirectionalLight(0xffffff, 1.0);
+  key.position.set(6,10,8);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0x6fe3d4, 0.4);
+  rim.position.set(-6,4,-6);
+  scene.add(rim);
+
+  const root = new THREE.Group();
+  scene.add(root);
+
+  // ---- Beakers (two cylinders, open, transparent) ----
+  function makeBeaker(x, liquidColor){
+    const grp = new THREE.Group();
+    const glassMat = new THREE.MeshPhysicalMaterial({color:0xbfd8d4, transparent:true, opacity:0.18, roughness:0.1, metalness:0, transmission:0.6, side:THREE.DoubleSide});
+    const glass = new THREE.Mesh(new THREE.CylinderGeometry(2.1,1.9,4.2,32,1,true), glassMat);
+    glass.position.y = 2.1;
+    grp.add(glass);
+
+    const liquidMat = new THREE.MeshPhysicalMaterial({color: liquidColor, transparent:true, opacity:0.55, roughness:0.25});
+    const liquid = new THREE.Mesh(new THREE.CylinderGeometry(2.0,1.85,3.2,32), liquidMat);
+    liquid.position.y = 1.7;
+    grp.add(liquid);
+
+    grp.position.x = x;
+    return grp;
+  }
+  const beakerL = makeBeaker(-5, 0x6fa8e6); // ZnSO4 solution - blue-ish (actually colorless, stylized)
+  const beakerR = makeBeaker(5, 0x3a7ad9); // CuSO4 solution - deep blue
+  root.add(beakerL, beakerR);
+
+  // ---- Electrodes ----
+  const zincMat = new THREE.MeshStandardMaterial({color:0x9fb8b4, metalness:0.7, roughness:0.35});
+  const copperMat = new THREE.MeshStandardMaterial({color:0xc97a4a, metalness:0.75, roughness:0.3});
+  const zincElectrode = new THREE.Mesh(new THREE.BoxGeometry(0.7,4.6,0.25), zincMat);
+  zincElectrode.position.set(-5, 2.6, 0);
+  const copperElectrode = new THREE.Mesh(new THREE.BoxGeometry(0.7,4.6,0.25), copperMat);
+  copperElectrode.position.set(5, 2.6, 0);
+  root.add(zincElectrode, copperElectrode);
+
+  // electrode labels via small sprites (canvas texture)
+  function makeLabel(text, color){
+    const c = document.createElement('canvas'); c.width=256; c.height=96;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = 'rgba(0,0,0,0)'; ctx.fillRect(0,0,256,96);
+    ctx.font = '600 40px Space Grotesk, sans-serif';
+    ctx.fillStyle = color;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(text, 128, 48);
+    const tex = new THREE.CanvasTexture(c);
+    const mat = new THREE.SpriteMaterial({map:tex, transparent:true});
+    const sprite = new THREE.Sprite(mat);
+    sprite.scale.set(2.6,1.0,1);
+    return sprite;
+  }
+  const lblZn = makeLabel('Zn', '#9fb8b4'); lblZn.position.set(-5,5.6,0); root.add(lblZn);
+  const lblCu = makeLabel('Cu', '#e69a64'); lblCu.position.set(5,5.6,0); root.add(lblCu);
+
+  function makeLiquidLabel(text, color){
+    const c = document.createElement('canvas'); c.width=420; c.height=120;
+    const ctx = c.getContext('2d');
+    ctx.font = '500 34px JetBrains Mono, monospace';
+    ctx.fillStyle = color;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(text, 210, 60);
+    const tex = new THREE.CanvasTexture(c);
+    const mat = new THREE.SpriteMaterial({map:tex, transparent:true});
+    const sprite = new THREE.Sprite(mat);
+    sprite.scale.set(4.2,1.2,1);
+    return sprite;
+  }
+  const lblZnSolution = makeLiquidLabel('ZnSO₄ (aq)', '#bcd6d2');
+  lblZnSolution.position.set(-5, 0.6, 2.4);
+  root.add(lblZnSolution);
+  const lblCuSolution = makeLiquidLabel('CuSO₄ (aq)', '#bcd6f5');
+  lblCuSolution.position.set(5, 0.6, 2.4);
+  root.add(lblCuSolution);
+
+  // ---- Connecting wire (anode top -> cathode top), arched ----
+  const wireCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-5, 4.9, 0),
+    new THREE.Vector3(-3, 7.2, 0),
+    new THREE.Vector3(0, 8.0, 0),
+    new THREE.Vector3(3, 7.2, 0),
+    new THREE.Vector3(5, 4.9, 0),
+  ]);
+  const wireGeo = new THREE.TubeGeometry(wireCurve, 64, 0.07, 12, false);
+  const wireMat = new THREE.MeshStandardMaterial({color:0x3a4a46, metalness:0.6, roughness:0.4});
+  const wire = new THREE.Mesh(wireGeo, wireMat);
+  root.add(wire);
+
+  // small voltmeter box on wire
+  const meter = new THREE.Mesh(new THREE.BoxGeometry(1.0,0.7,0.5), new THREE.MeshStandardMaterial({color:0x16221f, metalness:0.3, roughness:0.6}));
+  meter.position.set(0,8.0,0);
+  root.add(meter);
+  const meterLabel = makeLabel('V', '#6fe3d4'); meterLabel.scale.set(0.7,0.5,1); meterLabel.position.set(0,8.0,0.4); root.add(meterLabel);
+
+  // ---- Salt bridge (arched tube connecting the two beakers, below liquid level) ----
+  const bridgeCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-3.4, 3.8, 0),
+    new THREE.Vector3(-1.8, 5.6, 0),
+    new THREE.Vector3(0, 6.0, 0),
+    new THREE.Vector3(1.8, 5.6, 0),
+    new THREE.Vector3(3.4, 3.8, 0),
+  ]);
+  const bridgeGeo = new THREE.TubeGeometry(bridgeCurve, 64, 0.45, 16, false);
+  const bridgeMat = new THREE.MeshPhysicalMaterial({color:0xeadfc8, transparent:true, opacity:0.35, roughness:0.2, transmission:0.4});
+  const bridge = new THREE.Mesh(bridgeGeo, bridgeMat);
+  root.add(bridge);
+
+  // ---- Floor disc ----
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(11,48), new THREE.MeshStandardMaterial({color:0x0e1817, roughness:0.9}));
+  floor.rotation.x = -Math.PI/2;
+  floor.position.y = -0.05;
+  root.add(floor);
+
+  // ===== Animated electrons along the wire =====
+  const electronColor = 0x6fe3d4;
+  const electronGeo = new THREE.SphereGeometry(0.16, 12, 12);
+  const electronMat = new THREE.MeshBasicMaterial({color: electronColor});
+  const ELECTRON_COUNT = 8;
+  const electrons = [];
+  for(let i=0;i<ELECTRON_COUNT;i++){
+    const e = new THREE.Mesh(electronGeo, electronMat.clone());
+    e.userData.t = i / ELECTRON_COUNT;
+    root.add(e);
+    electrons.push(e);
+  }
+
+  // ===== Animated ions through salt bridge =====
+  const ionBlueMat = new THREE.MeshBasicMaterial({color:0x6fa8e6});
+  const ionOrangeMat = new THREE.MeshBasicMaterial({color:0xe6a86f});
+  const ionGeo = new THREE.SphereGeometry(0.13, 10, 10);
+  const IONS = 10;
+  const ions = [];
+  for(let i=0;i<IONS;i++){
+    const mat = i % 2 === 0 ? ionBlueMat : ionOrangeMat;
+    const ion = new THREE.Mesh(ionGeo, mat);
+    ion.userData = { t: i / IONS, dir: i % 2 === 0 ? 1 : -1 };
+    root.add(ion);
+    ions.push(ion);
+  }
+
+  let showElectrons = true;
+  let showIons = true;
+  let autoRotate = false;
+
+  document.getElementById('btn-electrons').addEventListener('click', function(){
+    showElectrons = !showElectrons;
+    this.classList.toggle('active', showElectrons);
+    electrons.forEach(e=> e.visible = showElectrons);
+  });
+  document.getElementById('btn-ions').addEventListener('click', function(){
+    showIons = !showIons;
+    this.classList.toggle('active', showIons);
+    ions.forEach(i=> i.visible = showIons);
+  });
+  document.getElementById('btn-rotate').addEventListener('click', function(){
+    autoRotate = !autoRotate;
+    this.classList.toggle('active', autoRotate);
+  });
+
+  // ---- Orbit-style controls (manual, no extra library) ----
+  let isDragging = false, prevX=0, prevY=0;
+  let theta = 0.5, phi = 1.15, radius = 14;
+  function updateCamera(){
+    camera.position.x = radius * Math.sin(phi) * Math.sin(theta);
+    camera.position.z = radius * Math.sin(phi) * Math.cos(theta);
+    camera.position.y = radius * Math.cos(phi);
+    camera.lookAt(0,2.5,0);
+  }
+  updateCamera();
+
+  canvas.addEventListener('pointerdown', e=>{ isDragging=true; prevX=e.clientX; prevY=e.clientY; });
+  window.addEventListener('pointerup', ()=> isDragging=false);
+  window.addEventListener('pointermove', e=>{
+    if(!isDragging) return;
+    const dx = e.clientX - prevX, dy = e.clientY - prevY;
+    theta -= dx * 0.006;
+    phi -= dy * 0.006;
+    phi = Math.max(0.5, Math.min(1.5, phi));
+    prevX = e.clientX; prevY = e.clientY;
+    updateCamera();
+  });
+  canvas.addEventListener('wheel', e=>{
+    e.preventDefault();
+    radius += e.deltaY * 0.01;
+    radius = Math.max(8, Math.min(22, radius));
+    updateCamera();
+  }, {passive:false});
+
+  function animate(){
+    resize();
+
+    if(autoRotate){ theta += 0.003; updateCamera(); }
+
+    // electrons travel along the wire curve from zinc side (t=0) to copper side (t=1)
+    electrons.forEach(e=>{
+      e.userData.t += 0.0035;
+      if(e.userData.t > 1) e.userData.t -= 1;
+      const p = wireCurve.getPointAt(e.userData.t);
+      e.position.copy(p);
+    });
+
+    // ions travel along the bridge curve, alternating directions
+    ions.forEach(ion=>{
+      ion.userData.t += 0.0025 * ion.userData.dir;
+      if(ion.userData.t > 1) ion.userData.t -= 1;
+      if(ion.userData.t < 0) ion.userData.t += 1;
+      const p = bridgeCurve.getPointAt(ion.userData.t);
+      ion.position.copy(p);
+    });
+
+    renderer.render(scene, camera);
+    requestAnimationFrame(animate);
+  }
+  animate();
+  window.addEventListener('resize', resize);
+})();
+
+/* ===================== SCROLL REVEAL ===================== */
+(function(){
+  const els = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); }
+    });
+  }, {threshold:0.12});
+  els.forEach(el=> io.observe(el));
+})();
+</script>
+</body>
+</html>
